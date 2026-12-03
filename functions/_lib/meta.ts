@@ -143,13 +143,13 @@ interface ResponDaftarTemplate {
  * 10 menit membuat template yang baru saja diajukan staf lain tidak kelihatan bentrok,
  * dan status yang ditampilkan jadi basi.
  */
-export async function daftarNamaTemplate(env: Env): Promise<NamaTemplateMeta[]> {
+export async function daftarNamaTemplate(env: Env, wabaId = env.META_WABA_ID): Promise<NamaTemplateMeta[]> {
   // Dicek di sini, bukan cuma di panggilGraph: begitu id disambung jadi
   // `${id}/message_templates`, string kosong berubah jadi truthy dan lolos penjagaan.
-  if (!env.META_WABA_ID) throw new Error('META_WABA_ID belum dipasang di Pages')
+  if (!wabaId) throw new Error('META_WABA_ID belum dipasang di Pages')
   const data = await panggilGraph<ResponDaftarTemplate>(
     env,
-    `${env.META_WABA_ID}/message_templates`,
+    `${wabaId}/message_templates`,
     'name,status',
     { limit: '500' },
   )
@@ -170,9 +170,10 @@ export interface HasilBuatTemplate {
 export async function buatTemplate(
   env: Env,
   data: { name: string; components: KomponenTemplate[] },
+  wabaId = env.META_WABA_ID,
 ): Promise<HasilBuatTemplate> {
-  if (!env.META_WABA_ID) throw new Error('META_WABA_ID belum dipasang di Pages')
-  return panggilGraphPost<HasilBuatTemplate>(env, `${env.META_WABA_ID}/message_templates`, {
+  if (!wabaId) throw new Error('META_WABA_ID belum dipasang di Pages')
+  return panggilGraphPost<HasilBuatTemplate>(env, `${wabaId}/message_templates`, {
     name: data.name,
     language: 'id',
     category: 'MARKETING',

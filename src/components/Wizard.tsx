@@ -184,6 +184,7 @@ export default function Wizard({ onSesiHabis }: { onSesiHabis: () => void }) {
       {langkah === 2 && promo && (
         <Step2Jumlah
           promo={promo}
+          phoneId={nomor?.phone_id ?? ''}
           pengaturan={pengaturan}
           onHitung={(h, m, d) => {
             setHasil(h)

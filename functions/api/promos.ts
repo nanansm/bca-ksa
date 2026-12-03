@@ -1,6 +1,7 @@
 import { json } from '../_lib/auth'
 import { callN8n } from '../_lib/n8n'
 import { ambilSemuaPromo, type Env } from '../_lib/db'
+import { nomorDariUrl } from './nomor'
 
 /** Bentuk satu template seperti dikirim n8n (asal dari WhatsApp Business Manager). */
 interface PromoN8n {
@@ -27,10 +28,12 @@ function hariIniJakarta(): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(new Date())
 }
 
-export const onRequestGet: PagesFunction<Env> = async ({ env }) => {
+export const onRequestGet: PagesFunction<Env> = async ({ env, request }) => {
+  const pengirim = await nomorDariUrl(request, env)
+  if (!pengirim) return json({ error: 'Nomor pengirim tidak ada di daftar WhatsApp KSA.' }, { status: 400 })
   let dariN8n: PromoN8n[]
   try {
-    const data = await callN8n<{ promos: PromoN8n[] }>(env, 'ksa-bc-promos', {}, 30_000)
+    const data = await callN8n<{ promos: PromoN8n[] }>(env, 'ksa-bc-promos', { waba_id: pengirim.waba_id }, 30_000)
     dariN8n = data.promos ?? []
   } catch (err) {
     return json(

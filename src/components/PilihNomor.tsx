@@ -79,7 +79,6 @@ export default function PilihNomor({
           {!daftar && <option value="">Memuat nomor…</option>}
           {daftar?.map((n) => (
             <option key={n.phone_id} value={n.phone_id} disabled={!n.bisa_dipakai}>
-              {n.bisa_dipakai ? '' : '(segera) '}
               {n.nomor} · {n.nama}
             </option>
           ))}
@@ -91,9 +90,6 @@ export default function PilihNomor({
           <span className="font-medium">{dipilih.nama}</span> · {LABEL_KUALITAS[dipilih.kualitas] ?? 'Kualitas belum ada'}
           {dipilih.nama_status === 'APPROVED' ? '' : ' · nama masih diperiksa WhatsApp'}
         </p>
-      )}
-      {daftar?.some((n) => !n.bisa_dipakai) && (
-        <p className="mt-1 text-xs text-slate-400">Nomor bertanda "segera" belum bisa dipakai kirim.</p>
       )}
     </div>
   )

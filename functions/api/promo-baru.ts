@@ -1,6 +1,7 @@
 import { json } from '../_lib/auth'
 import { ambilSemuaPromoTerbaru, tambahPromo, type Env } from '../_lib/db'
 import { buatTemplate, daftarNamaTemplate, MetaTemplateError, type KomponenTemplate } from '../_lib/meta'
+import { nomorDariUrl, nomorSah } from './nomor'
 
 interface TombolValid {
   tipe: 'situs' | 'balasan'
@@ -128,9 +129,13 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   const promo = validasi(body)
   if ('error' in promo) return json({ error: promo.error }, { status: 400 })
 
+  const idNomor = String(body.phone_id ?? '').trim()
+  const pengirim = /^[0-9]{0,25}$/.test(idNomor) ? await nomorSah(idNomor, env) : null
+  if (!pengirim) return json({ error: 'Nomor pengirim tidak ada di daftar WhatsApp KSA.' }, { status: 400 })
+
   let daftar: { name: string; status: string }[]
   try {
-    daftar = await daftarNamaTemplate(env)
+    daftar = await daftarNamaTemplate(env, pengirim.waba_id)
   } catch (err) {
     return json(
       { error: err instanceof Error ? err.message : 'Gagal memeriksa nama promo ke WhatsApp.' },
@@ -156,7 +161,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
 
   let template: { id: string; status: string; category: string }
   try {
-    template = await buatTemplate(env, { name: namaTemplate, components: komponen })
+    template = await buatTemplate(env, { name: namaTemplate, components: komponen }, pengirim.waba_id)
   } catch (err) {
     if (err instanceof MetaTemplateError) {
       return json({ error: err.pesanStaf || err.message }, { status: 400 })
@@ -175,19 +180,23 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
 }
 
 /** Daftar promo yang tercatat di D1 beserta status Meta-nya, buat layar Buat Promo. */
-export const onRequestGet: PagesFunction<Env> = async ({ env }) => {
+export const onRequestGet: PagesFunction<Env> = async ({ env, request }) => {
+  const pengirim = await nomorDariUrl(request, env)
+  if (!pengirim) return json({ error: 'Nomor pengirim tidak ada di daftar WhatsApp KSA.' }, { status: 400 })
   const promoTersimpan = await ambilSemuaPromoTerbaru(env)
 
   let petaStatus = new Map<string, string>()
+  let metaOk = false
   try {
-    const daftar = await daftarNamaTemplate(env)
+    const daftar = await daftarNamaTemplate(env, pengirim.waba_id)
     petaStatus = new Map(daftar.map((t) => [t.name, t.status]))
+    metaOk = true
   } catch {
     // Meta gagal dijawab -- tetap sajikan daftar promo dari D1, status kosong lebih
     // baik daripada halaman kosong.
   }
 
-  const promos = promoTersimpan.map((p) => ({
+  const promos = promoTersimpan.filter((p) => !metaOk || petaStatus.has(p.template)).map((p) => ({
     template: p.template,
     nama: p.nama,
     ringkas: p.ringkas,

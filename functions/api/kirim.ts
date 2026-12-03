@@ -4,6 +4,7 @@ import { bacaPermintaan } from '../_lib/permintaan'
 import { ambilRun, hitungTerpakai24Jam, kunciRunBaru, tandaiGagalMulai, tandaiJalan, type Env } from '../_lib/db'
 import { bacaPengaturan } from '../_lib/pengaturan'
 import { nomorSah } from './nomor'
+import { daftarNamaTemplate } from '../_lib/meta'
 
 interface BalasanMulai {
   runId: string
@@ -25,8 +26,18 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     return json({ error: 'Pengiriman belum dikonfirmasi.' }, { status: 400 })
   }
 
-  if (!nomorSah(permintaan.phone_id, env)) {
-    return json({ error: 'Nomor pengirim ini belum bisa dipakai kirim.' }, { status: 400 })
+  const pengirim = await nomorSah(permintaan.phone_id, env)
+  if (!pengirim) {
+    return json({ error: 'Nomor pengirim tidak ada di daftar WhatsApp KSA. Perbarui daftar lalu pilih lagi.' }, { status: 400 })
+  }
+  // Template milik WABA, bukan nomor: pastikan promo ini memang ada & disetujui di WABA pengirim.
+  try {
+    const t = (await daftarNamaTemplate(env, pengirim.waba_id)).find((x) => x.name === permintaan.template)
+    if (t?.status !== 'APPROVED') {
+      return json({ error: 'Promo ini tidak ada di nomor pengirim yang dipilih.' }, { status: 400 })
+    }
+  } catch {
+    return json({ error: 'Gagal memeriksa promo ke WhatsApp. Coba lagi sebentar.' }, { status: 502 })
   }
 
   // Uji ke nomor Mote (maks -1) tidak menyentuh kuota harian sama sekali.
@@ -74,6 +85,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   try {
     balasan = await callN8n<BalasanMulai>(env, 'ksa-bc-run', {
       ...permintaan,
+      ...pengirim,
       maks: maksKirim,
       mode: 'LIVE',
       konfirmasi: true,

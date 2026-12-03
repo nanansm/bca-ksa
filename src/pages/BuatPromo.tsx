@@ -116,7 +116,7 @@ export default function BuatPromo({ onSesiHabis }: { onSesiHabis: () => void }) 
   function muatDaftar() {
     setDaftar({ status: 'memuat' })
     api
-      .promoBaruList()
+      .promoBaruList(nomor?.phone_id ?? '')
       .then((r) => setDaftar({ status: 'siap', data: r.promos }))
       .catch((err: unknown) => {
         if (err instanceof ApiError && err.status === 401) return onSesiHabis()
@@ -128,7 +128,7 @@ export default function BuatPromo({ onSesiHabis }: { onSesiHabis: () => void }) 
   }
 
   // eslint-disable-next-line
-  useEffect(muatDaftar, [])
+  useEffect(() => { if (nomor) muatDaftar() }, [nomor?.phone_id])
 
   function ubah<K extends keyof FormState>(kunci: K, nilai: FormState[K]) {
     setForm((f) => ({ ...f, [kunci]: nilai }))
@@ -158,7 +158,7 @@ export default function BuatPromo({ onSesiHabis }: { onSesiHabis: () => void }) 
           url: form.tombolTipe === 'situs' ? form.tombolUrl.trim() : '',
         },
         berlaku_sampai: form.berlakuSampai,
-      })
+      }, nomor?.phone_id ?? '')
       setForm(FORM_KOSONG)
       setSukses(true)
       muatDaftar()

@@ -31,12 +31,14 @@ type MuatanDaftar = { status: 'memuat' } | { status: 'siap'; data: DaftarApi[] }
 
 export default function Step2Jumlah({
   promo,
+  phoneId,
   pengaturan,
   onHitung,
   onBack,
   onSesiHabis,
 }: {
   promo: PromoApi
+  phoneId: string
   /** Perkiraan tarif & sisa kuota dari /api/pengaturan. `null` kalau gagal dimuat. */
   pengaturan: ResponPengaturan | null
   onHitung: (hasil: HitungResult, maks: Maks, daftarId: string) => void
@@ -66,7 +68,7 @@ export default function Step2Jumlah({
     setError('')
     setMenghitung(maks)
     api
-      .hitung(promo.template, promo.nama, maks, daftarId)
+      .hitung(promo.template, promo.nama, maks, daftarId, phoneId)
       .then((hasil) => onHitung(hasil, maks, daftarId))
       .catch((err: unknown) => {
         if (err instanceof ApiError && err.status === 401) return onSesiHabis()

@@ -28,7 +28,7 @@ export default function Step1Promo({
       </p>
       <PilihNomor nilai={nomor} onPilih={onPilihNomor} onSesiHabis={onSesiHabis} />
       {nomor ? (
-        <DaftarPromo onPilih={onPilih} onSesiHabis={onSesiHabis} />
+        <DaftarPromo key={nomor.phone_id} phoneId={nomor.phone_id} onPilih={onPilih} onSesiHabis={onSesiHabis} />
       ) : (
         <div className="card p-5 text-center text-sm text-slate-500">Pilih nomor pengirim dulu.</div>
       )}
@@ -37,9 +37,11 @@ export default function Step1Promo({
 }
 
 function DaftarPromo({
+  phoneId,
   onPilih,
   onSesiHabis,
 }: {
+  phoneId: string
   onPilih: (promo: PromoApi) => void
   onSesiHabis: () => void
 }) {
@@ -51,7 +53,7 @@ function DaftarPromo({
   function muat() {
     setMuatan({ status: 'memuat' })
     api
-      .promos()
+      .promos(phoneId)
       .then((r) => {
         const diurutkan = [...r.promos].sort((a, b) => a.urut - b.urut)
         setMuatan({ status: 'siap', data: diurutkan })
@@ -92,9 +94,9 @@ function DaftarPromo({
   if (muatan.data.length === 0) {
     return (
       <div className="card space-y-2 p-5 text-center">
-        <p className="text-sm font-semibold text-slate-700">Tidak ada promo berlaku saat ini.</p>
+        <p className="text-sm font-semibold text-slate-700">Nomor ini belum punya promo yang disetujui.</p>
         <p className="text-sm text-slate-500">
-          Hubungi tim Moté dulu untuk membuat promo baru sebelum bisa mengirim broadcast.
+          Buat promo di menu Buat Promo dengan nomor ini, tunggu disetujui WhatsApp, lalu kirim dari sini.
         </p>
       </div>
     )

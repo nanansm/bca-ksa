@@ -54,12 +54,13 @@ export const api = {
   logout: () => request<{ ok: true }>('/api/logout', { method: 'POST' }),
   nomor: (paksa = false) =>
     request<{ ok: true; nomor: NomorPengirim[] }>('/api/nomor' + (paksa ? '?refresh=1' : '')),
-  promos: () => request<{ ok: true; promos: PromoApi[] }>('/api/promos'),
+  promos: (phoneId: string) =>
+    request<{ ok: true; promos: PromoApi[] }>('/api/promos?phone_id=' + encodeURIComponent(phoneId)),
   pengaturan: () => request<ResponPengaturan>('/api/pengaturan'),
-  hitung: (template: string, label: string, maks: Maks, daftarId: string) =>
+  hitung: (template: string, label: string, maks: Maks, daftarId: string, phoneId: string) =>
     request<HitungResult>('/api/hitung', {
       method: 'POST',
-      body: JSON.stringify({ template, label, maks, daftar_id: daftarId }),
+      body: JSON.stringify({ template, label, maks, daftar_id: daftarId, phone_id: phoneId }),
     }),
   /**
    * Kalau server balas 409 (sudah ada run jalan), error yang dilempar membawa
@@ -74,9 +75,10 @@ export const api = {
   progress: (runId: string) => request<Progres>(`/api/progress?run=${encodeURIComponent(runId)}`),
   runAktif: () => request<{ ok: true; run: Progres | null }>('/api/run-aktif'),
   dashboard: () => request<DashboardApi>('/api/dashboard'),
-  promoBaruList: () => request<{ ok: true; promos: PromoBaruApi[] }>('/api/promo-baru'),
-  promoBaru: (data: PermintaanPromoBaru) =>
-    request<ResponPromoBaru>('/api/promo-baru', { method: 'POST', body: JSON.stringify(data) }),
+  promoBaruList: (phoneId: string) =>
+    request<{ ok: true; promos: PromoBaruApi[] }>('/api/promo-baru?phone_id=' + encodeURIComponent(phoneId)),
+  promoBaru: (data: PermintaanPromoBaru, phoneId: string) =>
+    request<ResponPromoBaru>('/api/promo-baru', { method: 'POST', body: JSON.stringify({ ...data, phone_id: phoneId }) }),
   daftarList: () => request<{ ok: true; daftar: DaftarApi[] }>('/api/daftar'),
   daftarMulai: (data: DaftarMulaiBody) =>
     request<{ ok: true; id: string }>('/api/daftar', { method: 'POST', body: JSON.stringify({ aksi: 'mulai', ...data }) }),
