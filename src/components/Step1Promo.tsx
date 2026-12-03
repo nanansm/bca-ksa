@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { api, ApiError } from '../lib/api'
 import WhatsappBubble from './WhatsappBubble'
-import type { PromoApi } from '../types'
+import PilihNomor from './PilihNomor'
+import type { NomorPengirim, PromoApi } from '../types'
 
 type Muatan =
   | { status: 'memuat' }
@@ -9,6 +10,33 @@ type Muatan =
   | { status: 'siap'; data: PromoApi[] }
 
 export default function Step1Promo({
+  nomor,
+  onPilihNomor,
+  onPilih,
+  onSesiHabis,
+}: {
+  nomor: NomorPengirim | null
+  onPilihNomor: (n: NomorPengirim) => void
+  onPilih: (promo: PromoApi) => void
+  onSesiHabis: () => void
+}) {
+  return (
+    <div>
+      <h1 className="mb-1 text-lg font-bold text-slate-900">Pilih nomor dan promo</h1>
+      <p className="mb-4 text-sm text-slate-500">
+        Pilih nomor pengirim dulu. Daftar promo di bawahnya ikut nomor yang dipilih.
+      </p>
+      <PilihNomor nilai={nomor} onPilih={onPilihNomor} onSesiHabis={onSesiHabis} />
+      {nomor ? (
+        <DaftarPromo onPilih={onPilih} onSesiHabis={onSesiHabis} />
+      ) : (
+        <div className="card p-5 text-center text-sm text-slate-500">Pilih nomor pengirim dulu.</div>
+      )}
+    </div>
+  )
+}
+
+function DaftarPromo({
   onPilih,
   onSesiHabis,
 }: {
@@ -74,8 +102,7 @@ export default function Step1Promo({
 
   return (
     <div>
-      <h1 className="mb-1 text-lg font-bold text-slate-900">Pilih promo yang mau dikirim</h1>
-      <p className="mb-4 text-sm text-slate-500">
+      <p className="mb-3 text-sm text-slate-500">
         Ketuk kartu untuk membaca isi pesannya dulu, persis seperti yang akan diterima tamu.
       </p>
 

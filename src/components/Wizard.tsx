@@ -5,7 +5,7 @@ import Step1Promo from './Step1Promo'
 import Step2Jumlah from './Step2Jumlah'
 import Step4Kirim from './Step4Kirim'
 import Step5Progres from './Step5Progres'
-import type { HitungResult, Maks, Progres, PromoApi, ResponPengaturan } from '../types'
+import type { HitungResult, Maks, NomorPengirim, Progres, PromoApi, ResponPengaturan } from '../types'
 
 // Langkah 3 (pratinjau pesan) dihapus 2 Sep 2026: isi pesan sudah bisa dibaca di
 // langkah 1 saat memilih promo, jadi layar itu cuma mengulang. Langkah 4 (kirim)
@@ -22,6 +22,7 @@ export default function Wizard({ onSesiHabis }: { onSesiHabis: () => void }) {
 
   const [pengaturan, setPengaturan] = useState<ResponPengaturan | null>(null)
 
+  const [nomor, setNomor] = useState<NomorPengirim | null>(null)
   const [promo, setPromo] = useState<PromoApi | null>(null)
   const [maks, setMaks] = useState<Maks | null>(null)
   const [hasil, setHasil] = useState<HitungResult | null>(null)
@@ -102,7 +103,7 @@ export default function Wizard({ onSesiHabis }: { onSesiHabis: () => void }) {
     setBusyKirim(true)
     setKirimError('')
     try {
-      const res = await api.kirim(promo.template, promo.nama, maks, daftarId)
+      const res = await api.kirim(promo.template, promo.nama, maks, daftarId, nomor?.phone_id ?? '')
       setRunId(res.runId)
       setProgres(res)
       setLangkah(5)
@@ -170,6 +171,8 @@ export default function Wizard({ onSesiHabis }: { onSesiHabis: () => void }) {
 
       {langkah === 1 && (
         <Step1Promo
+          nomor={nomor}
+          onPilihNomor={setNomor}
           onPilih={(p) => {
             setPromo(p)
             setLangkah(2)
@@ -196,6 +199,7 @@ export default function Wizard({ onSesiHabis }: { onSesiHabis: () => void }) {
       {langkah === 3 && promo && hasil && maks !== null && (
         <Step4Kirim
           promo={promo}
+          nomor={nomor}
           maks={maks}
           hasil={hasil}
           tarifPerPesan={pengaturan?.tarif_per_pesan ?? null}

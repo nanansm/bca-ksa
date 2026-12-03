@@ -3,6 +3,7 @@ import { callN8n } from '../_lib/n8n'
 import { bacaPermintaan } from '../_lib/permintaan'
 import { ambilRun, hitungTerpakai24Jam, kunciRunBaru, tandaiGagalMulai, tandaiJalan, type Env } from '../_lib/db'
 import { bacaPengaturan } from '../_lib/pengaturan'
+import { nomorSah } from './nomor'
 
 interface BalasanMulai {
   runId: string
@@ -22,6 +23,10 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   const { konfirmasi } = (await request.json()) as { konfirmasi?: boolean }
   if (konfirmasi !== true) {
     return json({ error: 'Pengiriman belum dikonfirmasi.' }, { status: 400 })
+  }
+
+  if (!nomorSah(permintaan.phone_id, env)) {
+    return json({ error: 'Nomor pengirim ini belum bisa dipakai kirim.' }, { status: 400 })
   }
 
   // Uji ke nomor Mote (maks -1) tidak menyentuh kuota harian sama sekali.

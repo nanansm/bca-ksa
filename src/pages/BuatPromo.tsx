@@ -1,7 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { api, ApiError } from '../lib/api'
 import WhatsappBubble from '../components/WhatsappBubble'
-import type { PromoBaruApi } from '../types'
+import PilihNomor from '../components/PilihNomor'
+import type { NomorPengirim, PromoBaruApi } from '../types'
 
 const PANJANG_ISI_MIN = 30
 const PANJANG_ISI_MAKS = 1024
@@ -105,6 +106,7 @@ type MuatanDaftar =
 
 export default function BuatPromo({ onSesiHabis }: { onSesiHabis: () => void }) {
   const [form, setForm] = useState<FormState>(FORM_KOSONG)
+  const [nomor, setNomor] = useState<NomorPengirim | null>(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [sukses, setSukses] = useState(false)
@@ -200,7 +202,9 @@ export default function BuatPromo({ onSesiHabis }: { onSesiHabis: () => void }) 
       )}
 
       <div className="flex flex-col gap-6 md:flex-row md:items-start">
-        <form onSubmit={submit} className="card min-w-0 flex-1 space-y-4 p-4">
+        <div className="min-w-0 flex-1">
+        <PilihNomor nilai={nomor} onPilih={setNomor} onSesiHabis={onSesiHabis} />
+        <form onSubmit={submit} className="card min-w-0 space-y-4 p-4">
           <div>
             <label htmlFor="nama" className="mb-1.5 block text-sm font-medium text-slate-700">
               Nama promo
@@ -341,6 +345,7 @@ export default function BuatPromo({ onSesiHabis }: { onSesiHabis: () => void }) 
             {busy ? 'Mengirim ke WhatsApp...' : 'Ajukan promo ke WhatsApp'}
           </button>
         </form>
+        </div>
 
         <div className="w-full shrink-0 md:w-72">
           <p className="mb-2 text-xs font-semibold text-slate-500">Tampilan promo di WhatsApp tamu</p>

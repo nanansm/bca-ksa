@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import HoldButton from './HoldButton'
-import type { DibuangRincian, HitungResult, Maks, PromoApi } from '../types'
+import type { DibuangRincian, HitungResult, Maks, NomorPengirim, PromoApi } from '../types'
 
 // Pindahan dari Step3Pratinjau yang dihapus 2 Sep 2026 — pratinjau isi pesan sudah
 // ada di langkah 1, tapi rincian tamu yang dilewati tetap harus terbaca sebelum kirim.
@@ -18,6 +18,7 @@ const angka = (n: number) => new Intl.NumberFormat('id-ID').format(n)
 
 export default function Step4Kirim({
   promo,
+  nomor,
   maks,
   hasil,
   tarifPerPesan,
@@ -27,6 +28,7 @@ export default function Step4Kirim({
   error,
 }: {
   promo: PromoApi
+  nomor: NomorPengirim | null
   maks: Maks
   hasil: HitungResult
   /** Tarif per pesan dari /api/pengaturan. `null` kalau gagal dimuat. */
@@ -72,6 +74,11 @@ export default function Step4Kirim({
           </span>
           .
         </p>
+        {nomor && (
+          <p className="mt-2 text-sm text-slate-500">
+            Dikirim dari <span className="font-semibold text-slate-700">{nomor.nomor}</span> ({nomor.nama})
+          </p>
+        )}
         {modeUji && (
           <p className="mt-2 text-sm text-slate-500">
             Ini percobaan. Tidak ada tamu yang menerima pesannya.

@@ -35,6 +35,16 @@ export interface PromoBaruApi {
  * urutan tampil, tanggal berlaku). Layar tidak lagi punya katalog sendiri —
  * promo yang tidak lolos saring server memang tidak pernah dikirim ke sini.
  */
+export interface NomorPengirim {
+  phone_id: string
+  waba_id: string
+  nomor: string
+  nama: string
+  kualitas: string
+  nama_status: string
+  bisa_dipakai: boolean
+}
+
 export interface PromoApi {
   template: string
   status: string

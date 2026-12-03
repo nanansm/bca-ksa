@@ -2,6 +2,7 @@ import type {
   DaftarApi,
   DaftarMulaiBody,
   DashboardApi,
+  NomorPengirim,
   HitungResult,
   Maks,
   PermintaanPromoBaru,
@@ -51,6 +52,8 @@ export const api = {
   login: (user: string, pass: string) =>
     request<{ ok: true }>('/api/login', { method: 'POST', body: JSON.stringify({ user, pass }) }),
   logout: () => request<{ ok: true }>('/api/logout', { method: 'POST' }),
+  nomor: (paksa = false) =>
+    request<{ ok: true; nomor: NomorPengirim[] }>('/api/nomor' + (paksa ? '?refresh=1' : '')),
   promos: () => request<{ ok: true; promos: PromoApi[] }>('/api/promos'),
   pengaturan: () => request<ResponPengaturan>('/api/pengaturan'),
   hitung: (template: string, label: string, maks: Maks, daftarId: string) =>
@@ -63,10 +66,10 @@ export const api = {
    * `data.run` (bentuk `Progres`) — pemanggil boleh langsung lompat ke layar
    * progres pakai itu tanpa nge-hit /api/run-aktif lagi.
    */
-  kirim: (template: string, label: string, maks: Maks, daftarId: string) =>
+  kirim: (template: string, label: string, maks: Maks, daftarId: string, phoneId: string) =>
     request<ResponKirim>('/api/kirim', {
       method: 'POST',
-      body: JSON.stringify({ template, label, maks, daftar_id: daftarId, konfirmasi: true }),
+      body: JSON.stringify({ template, label, maks, daftar_id: daftarId, phone_id: phoneId, konfirmasi: true }),
     }),
   progress: (runId: string) => request<Progres>(`/api/progress?run=${encodeURIComponent(runId)}`),
   runAktif: () => request<{ ok: true; run: Progres | null }>('/api/run-aktif'),
