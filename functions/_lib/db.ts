@@ -71,12 +71,19 @@ export interface PromoBaris {
   ringkas: string
   berlaku_sampai: string | null
   urut: number
+  gambar_url: string | null
+}
+
+/** gambar_url satu promo (null = tanpa gambar). Dipakai kirim/hitung supaya URL tidak pernah datang dari browser. */
+export async function gambarPromo(env: Env, template: string): Promise<string> {
+  const r = await env.DB.prepare('SELECT gambar_url FROM promo WHERE template = ?').bind(template).first<{ gambar_url: string | null }>()
+  return r?.gambar_url ?? ''
 }
 
 /** Seluruh baris tabel promo, dipakai untuk menggabung dengan jawaban n8n. */
 export async function ambilSemuaPromo(env: Env): Promise<PromoBaris[]> {
   const { results } = await env.DB.prepare(
-    'SELECT template, nama, ringkas, berlaku_sampai, urut FROM promo',
+    'SELECT template, nama, ringkas, berlaku_sampai, urut, gambar_url FROM promo',
   ).all<PromoBaris>()
   return results ?? []
 }
@@ -85,7 +92,7 @@ export async function ambilSemuaPromo(env: Env): Promise<PromoBaris[]> {
  * promo yang baru saja diajukan staf muncul paling atas. */
 export async function ambilSemuaPromoTerbaru(env: Env): Promise<PromoBaris[]> {
   const { results } = await env.DB.prepare(
-    'SELECT template, nama, ringkas, berlaku_sampai, urut FROM promo ORDER BY dibuat DESC',
+    'SELECT template, nama, ringkas, berlaku_sampai, urut, gambar_url FROM promo ORDER BY dibuat DESC',
   ).all<PromoBaris>()
   return results ?? []
 }
@@ -97,14 +104,14 @@ export async function ambilSemuaPromoTerbaru(env: Env): Promise<PromoBaris[]> {
  */
 export async function tambahPromo(
   env: Env,
-  data: { template: string; nama: string; ringkas: string; berlakuSampai: string },
+  data: { template: string; nama: string; ringkas: string; berlakuSampai: string; gambarUrl?: string },
 ): Promise<void> {
   const terbesar = await env.DB.prepare('SELECT COALESCE(MAX(urut), 0) AS n FROM promo').first<{ n: number }>()
   const urut = (terbesar?.n ?? 0) + 1
   await env.DB.prepare(
-    `INSERT INTO promo (template, nama, ringkas, berlaku_sampai, urut, dibuat) VALUES (?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO promo (template, nama, ringkas, berlaku_sampai, urut, dibuat, gambar_url) VALUES (?, ?, ?, ?, ?, ?, ?)`,
   )
-    .bind(data.template, data.nama, data.ringkas, data.berlakuSampai, urut, new Date().toISOString())
+    .bind(data.template, data.nama, data.ringkas, data.berlakuSampai, urut, new Date().toISOString(), data.gambarUrl || null)
     .run()
 }
 

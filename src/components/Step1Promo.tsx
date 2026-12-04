@@ -179,7 +179,7 @@ function KartuPromo({
       >
         {promo.gambar_url && (
           <img
-            src={promo.gambar_url.replace(/\/([^/]+)$/, '/kecil/$1')}
+            src={promo.gambar_url.includes('/promo/') ? promo.gambar_url : promo.gambar_url.replace(/\/([^/]+)$/, '/kecil/$1')}
             alt=""
             width={56}
             height={56}

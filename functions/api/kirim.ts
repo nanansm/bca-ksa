@@ -1,7 +1,7 @@
 import { json } from '../_lib/auth'
 import { callN8n } from '../_lib/n8n'
 import { bacaPermintaan } from '../_lib/permintaan'
-import { ambilRun, hitungTerpakai24Jam, kunciRunBaru, tandaiGagalMulai, tandaiJalan, type Env } from '../_lib/db'
+import { ambilRun, gambarPromo, hitungTerpakai24Jam, kunciRunBaru, tandaiGagalMulai, tandaiJalan, type Env } from '../_lib/db'
 import { bacaPengaturan } from '../_lib/pengaturan'
 import { nomorSah } from './nomor'
 import { daftarNamaTemplate } from '../_lib/meta'
@@ -90,6 +90,8 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       mode: 'LIVE',
       konfirmasi: true,
       runId,
+      // Selalu dari D1, ditaruh terakhir supaya isian browser tidak bisa menimpanya.
+      gambar_url: await gambarPromo(env, permintaan.template),
     })
   } catch (err) {
     const alasan = err instanceof Error ? err.message : 'Gagal memulai pengiriman.'

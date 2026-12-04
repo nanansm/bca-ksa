@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { api, ApiError } from '../lib/api'
 import WhatsappBubble from '../components/WhatsappBubble'
 import PilihNomor from '../components/PilihNomor'
+import UnggahGambar from '../components/UnggahGambar'
 import type { NomorPengirim, PromoBaruApi } from '../types'
 
 const PANJANG_ISI_MIN = 30
@@ -45,6 +46,7 @@ interface FormState {
   tombolTeks: string
   tombolUrl: string
   berlakuSampai: string
+  gambarUrl: string
 }
 
 const FORM_KOSONG: FormState = {
@@ -56,6 +58,7 @@ const FORM_KOSONG: FormState = {
   tombolTeks: '',
   tombolUrl: '',
   berlakuSampai: '',
+  gambarUrl: '',
 }
 
 /**
@@ -158,6 +161,7 @@ export default function BuatPromo({ onSesiHabis }: { onSesiHabis: () => void }) 
           url: form.tombolTipe === 'situs' ? form.tombolUrl.trim() : '',
         },
         berlaku_sampai: form.berlakuSampai,
+        gambar_url: form.gambarUrl,
       }, nomor?.phone_id ?? '')
       setForm(FORM_KOSONG)
       setSukses(true)
@@ -254,6 +258,8 @@ export default function BuatPromo({ onSesiHabis }: { onSesiHabis: () => void }) 
               </span>
             </div>
           </div>
+
+          <UnggahGambar nilai={form.gambarUrl} onUbah={(url) => ubah('gambarUrl', url)} onSesiHabis={onSesiHabis} />
 
           <div>
             <label htmlFor="footer" className="mb-1.5 block text-sm font-medium text-slate-700">
@@ -353,7 +359,7 @@ export default function BuatPromo({ onSesiHabis }: { onSesiHabis: () => void }) 
             <WhatsappBubble
               isiPesan={form.isi.trim() || 'Isi pesan promo akan muncul di sini.'}
               footer={form.footer.trim()}
-              gambarUrl=""
+              gambarUrl={form.gambarUrl}
               tombol={tombolPratinjau}
             />
           </div>

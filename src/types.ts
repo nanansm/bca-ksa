@@ -11,6 +11,8 @@ export interface PermintaanPromoBaru {
   footer: string
   tombol: { tipe: 'situs' | 'balasan'; teks: string; url: string }
   berlaku_sampai: string
+  /** Kosong = promo tanpa gambar. Wajib hasil /api/unggah. */
+  gambar_url: string
 }
 
 /** Balasan POST /api/promo-baru saat berhasil. */

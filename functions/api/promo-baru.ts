@@ -1,6 +1,7 @@
 import { json } from '../_lib/auth'
 import { ambilSemuaPromoTerbaru, tambahPromo, type Env } from '../_lib/db'
 import { buatTemplate, daftarNamaTemplate, MetaTemplateError, type KomponenTemplate } from '../_lib/meta'
+import { handleHeader, urlAsetSah, type EnvGambar } from '../_lib/gambar'
 import { nomorDariUrl, nomorSah } from './nomor'
 
 interface TombolValid {
@@ -16,6 +17,7 @@ interface PromoValid {
   footer: string
   tombol: TombolValid
   berlakuSampai: string
+  gambarUrl: string
 }
 
 /** Tanggal hari ini di zona Asia/Jakarta, format YYYY-MM-DD -- perbandingan string langsung sah untuk format ini. */
@@ -76,9 +78,14 @@ function validasi(body: Record<string, unknown>): PromoValid | { error: string }
     return { error: 'Masa berlaku wajib diisi, dan tidak boleh tanggal yang sudah lewat.' }
   }
 
+  // Gambar opsional; kalau ada wajib hasil /api/unggah (R2 kita), bukan alamat bebas.
+  const gambarUrl = String(body.gambar_url ?? '').trim()
+  if (gambarUrl && !urlAsetSah(gambarUrl)) return { error: 'Gambar promo tidak dikenali. Unggah ulang gambarnya.' }
+
   return {
     nama,
     ringkas,
+    gambarUrl,
     isi,
     footer,
     tombol: { tipe: tipeTombol, teks: teksTombol, url: tipeTombol === 'situs' ? urlTombol : '' },
@@ -118,7 +125,7 @@ function namaBebasBentrok(dasar: string, terpakai: Set<string>): string {
  * baru tulis D1. Tidak ada notifikasi ke Moté -- validasi di sini satu-satunya pengaman
  * sebelum template langsung diajukan ke Meta.
  */
-export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
+export const onRequestPost: PagesFunction<Env & EnvGambar> = async ({ request, env }) => {
   let body: Record<string, unknown>
   try {
     body = (await request.json()) as Record<string, unknown>
@@ -149,7 +156,15 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   for (const p of await ambilSemuaPromoTerbaru(env)) terpakai.add(p.template)
   const namaTemplate = namaBebasBentrok(buatDasarNama(promo.nama), terpakai)
 
-  const komponen: KomponenTemplate[] = [{ type: 'BODY', text: promo.isi }]
+  const komponen: KomponenTemplate[] = []
+  if (promo.gambarUrl) {
+    try {
+      komponen.push({ type: 'HEADER', format: 'IMAGE', example: { header_handle: [await handleHeader(env, promo.gambarUrl)] } })
+    } catch (err) {
+      return json({ error: err instanceof Error ? err.message : 'Gambar gagal dikirim ke WhatsApp.' }, { status: 502 })
+    }
+  }
+  komponen.push({ type: 'BODY', text: promo.isi })
   if (promo.footer) komponen.push({ type: 'FOOTER', text: promo.footer })
   komponen.push({
     type: 'BUTTONS',
@@ -174,6 +189,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     nama: promo.nama,
     ringkas: promo.ringkas,
     berlakuSampai: promo.berlakuSampai,
+    gambarUrl: promo.gambarUrl,
   })
 
   return json({ ok: true, template: namaTemplate, status: template.status })

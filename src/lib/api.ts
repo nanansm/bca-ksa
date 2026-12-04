@@ -28,7 +28,7 @@ export class ApiError extends Error {
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(path, {
     credentials: 'same-origin',
-    headers: init?.body ? { 'Content-Type': 'application/json' } : undefined,
+    headers: init?.body && !(init.body instanceof FormData) ? { 'Content-Type': 'application/json' } : undefined,
     ...init,
   })
 
@@ -79,6 +79,13 @@ export const api = {
     request<{ ok: true; promos: PromoBaruApi[] }>('/api/promo-baru?phone_id=' + encodeURIComponent(phoneId)),
   promoBaru: (data: PermintaanPromoBaru, phoneId: string) =>
     request<ResponPromoBaru>('/api/promo-baru', { method: 'POST', body: JSON.stringify({ ...data, phone_id: phoneId }) }),
+  unggahGambar: (file: File) => {
+    const form = new FormData()
+    form.append('file', file)
+    return request<{ ok: true; url: string }>('/api/unggah', { method: 'POST', body: form })
+  },
+  unggahAlamat: (url: string) =>
+    request<{ ok: true; url: string }>('/api/unggah', { method: 'POST', body: JSON.stringify({ url }) }),
   daftarList: () => request<{ ok: true; daftar: DaftarApi[] }>('/api/daftar'),
   daftarMulai: (data: DaftarMulaiBody) =>
     request<{ ok: true; id: string }>('/api/daftar', { method: 'POST', body: JSON.stringify({ aksi: 'mulai', ...data }) }),

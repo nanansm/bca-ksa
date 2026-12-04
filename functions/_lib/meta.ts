@@ -123,7 +123,9 @@ export interface KomponenTombol {
 }
 
 export interface KomponenTemplate {
-  type: 'BODY' | 'FOOTER' | 'BUTTONS'
+  type: 'HEADER' | 'BODY' | 'FOOTER' | 'BUTTONS'
+  format?: 'IMAGE'
+  example?: { header_handle: string[] }
   text?: string
   buttons?: KomponenTombol[]
 }

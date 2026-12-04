@@ -61,6 +61,8 @@ export const onRequestGet: PagesFunction<Env> = async ({ env, request }) => {
       ringkas: baris.ringkas,
       urut: baris.urut,
       berlaku_sampai: baris.berlaku_sampai,
+      // Promo bergambar dari Buat Promo: gambar asli di R2. Promo lama: tebakan n8n <template>.jpg.
+      gambar_url: baris.gambar_url || promo.gambar_url,
     })
   }
 
